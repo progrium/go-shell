@@ -253,14 +253,9 @@ func (p *Process) Bytes() []byte {
 }
 
 func (p *Process) Error() error {
-	errlines := strings.Split(p.Stderr.String(), "\n")
-	s := len(errlines)
-	if s > 1 {
-		s -= 1
-	} else {
-		s = 0
-	}
-	return fmt.Errorf("[%v] %s\n", p.ExitStatus, errlines[s])
+	msg := strings.TrimRight(p.Stderr.String(), "\r\n")
+	msg = msg[strings.LastIndex(msg, "\n")+1:]
+	return fmt.Errorf("[%v] %s\n", p.ExitStatus, msg)
 }
 
 func (p *Process) Read(b []byte) (int, error) {

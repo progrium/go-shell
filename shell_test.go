@@ -182,3 +182,17 @@ func TestSetWorkDir(t *testing.T) {
 		t.Errorf("expected touched file to be present in correct working dir but was not")
 	}
 }
+
+func TestProcessError(t *testing.T) {
+	for _, tt := range []struct{ stderr, want string }{
+		{"a.sh: not found\n", "[127] a.sh: not found\n"},
+		{"warning\nnot found\n\n", "[127] not found\n"},
+		{"warning\nnot found", "[127] not found\n"},
+		{"", "[127] \n"},
+	} {
+		p := &Process{ExitStatus: 127, Stderr: bytes.NewBufferString(tt.stderr)}
+		if got := p.Error().Error(); got != tt.want {
+			t.Errorf("stderr %q: got %q, want %q", tt.stderr, got, tt.want)
+		}
+	}
+}
